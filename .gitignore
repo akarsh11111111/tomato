@@ -1,0 +1,14 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.py[cod]
+*.db
+*.egg-info/
+.freebuff/
+.vscode/
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
