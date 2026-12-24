@@ -925,3 +925,124 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ================================================================
+   Final refinement: hierarchy, glass surfaces and micro-detail
+   ================================================================ */
+
+/* Slightly larger radii and softer surfaces for a calmer, modern feel */
+.topbar, .statusbar, .nav-rail, .tower-panel { backdrop-filter: saturate(140%) blur(14px); }
+.topbar { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02), 0 8px 24px rgba(0, 0, 0, 0.12); }
+:root[data-theme="light"] .topbar { box-shadow: 0 1px 0 rgba(17, 24, 39, 0.02), 0 8px 22px rgba(25, 30, 40, 0.06); }
+.nav-rail { background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface), var(--canvas) 40%)); }
+
+.card, .production-card { border-radius: 12px; }
+.card { background: linear-gradient(180deg, color-mix(in srgb, var(--surface), white 1.6%), var(--surface)); }
+:root[data-theme="light"] .card { background: var(--surface); }
+
+/* Section headings: tighter type and a small accent rule */
+.section-heading h1 { font-weight: 650; }
+.section-heading .eyebrow, .panel-heading .eyebrow { color: var(--text-muted); }
+.section-heading h1::after {
+  content: "";
+  display: block;
+  width: 34px;
+  height: 2px;
+  margin-top: 11px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--tomato), rgba(229, 72, 77, 0));
+}
+
+/* Card headers read as a unit */
+.card-heading { padding-bottom: 13px; border-bottom: 1px solid var(--hairline); }
+.card-heading h2 { letter-spacing: -0.02em; }
+.card-icon { border-radius: 9px; }
+
+/* Buttons: consistent radius and clearer hierarchy */
+.btn { border-radius: 8px; }
+.btn--quiet { font-weight: 500; }
+.icon-btn, .icon-button { border-radius: 8px; }
+.badge { border-radius: 6px; }
+.count-chip, .method-chip { border-radius: 6px; }
+
+/* Inputs: softer fill and a clear hover state before focus */
+.field input, .field select, .coordinate-fields input, .support-form textarea,
+.order-picker select, .rider-picker select {
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+.field input:hover, .field select:hover, .coordinate-fields input:hover,
+.order-picker select:hover, .rider-picker select:hover { border-color: var(--hairline-hover); }
+
+/* Topbar: small lift on the title block and tidier pills */
+.workspace-crumb { letter-spacing: 0.16em; }
+.topbar-title strong { letter-spacing: -0.02em; }
+.actor-select-wrap, .health-pill, .surge-pill { border-radius: 8px; }
+.health-pill.is-online, .health-pill.is-offline { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
+.statusbar { letter-spacing: 0.01em; }
+
+/* Nav rail: cleaner active tile and clearer hover */
+.nav-item { border-radius: 11px; }
+.nav-item:hover { transform: none; }
+.nav-item.is-active {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 10px rgba(229, 72, 77, 0.12);
+}
+:root[data-theme="light"] .nav-item.is-active { color: #c2353a; background: rgba(229, 72, 77, 0.11); }
+
+/* KPI strip: denser numerals, subtle hover glow */
+.kpi strong { letter-spacing: -0.03em; }
+.kpi:hover { background: rgba(255, 255, 255, 0.05); }
+.map-kpis { border-radius: 11px; }
+
+/* Rows: gentler motion, no layout shift */
+.order-row, .trip-row, .in-transit-order { transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease; }
+.trip-row:hover, .in-transit-order:hover { background: color-mix(in srgb, var(--elevated), transparent 45%); }
+
+/* Detail grid reads as one panel */
+.detail-item { background: color-mix(in srgb, var(--surface), var(--elevated) 45%); }
+.detail-item strong { letter-spacing: -0.01em; }
+
+/* Stepper: calmer current state */
+.step.is-current .step-dot { box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.13); }
+
+/* Storefront: clear hero and readable cards */
+.production-header { padding-bottom: 16px; }
+.production-header h1 { font-size: 26px; font-weight: 650; }
+.production-header .btn { min-height: 38px; }
+.production-card { padding: 22px; }
+.production-card h2 { font-size: 15px; letter-spacing: -0.02em; }
+.production-card h3 { font-size: 13px; letter-spacing: -0.015em; }
+.production-shell { max-width: 1000px; gap: 20px; }
+.production-auth-card { border-radius: 14px; }
+.production-auth-card h1 { font-size: 25px; letter-spacing: -0.03em; }
+
+/* Light theme: keep glass surfaces light, not muddy */
+:root[data-theme="light"] .nav-rail { background: linear-gradient(180deg, #ffffff, #f7f8fa); }
+:root[data-theme="light"] .map-kpis { background: linear-gradient(180deg, rgba(24, 28, 36, 0.94), rgba(18, 21, 27, 0.88)); }
+:root[data-theme="light"] .kpi:hover { background: rgba(255, 255, 255, 0.05); }
+:root[data-theme="light"] .detail-item { background: #fbfcfd; }
+
+/* Empty areas: quiet dot grid so blank space still feels designed */
+.tracking-empty, .offers-empty, .list-empty {
+  background-image: radial-gradient(circle at 1px 1px, var(--hairline) 1px, transparent 0);
+  background-size: 20px 20px;
+  border-radius: 10px;
+}
+:root[data-theme="light"] .tracking-empty,
+:root[data-theme="light"] .offers-empty,
+:root[data-theme="light"] .list-empty {
+  background-image: radial-gradient(circle at 1px 1px, rgba(17, 24, 39, 0.07) 1px, transparent 0);
+}
+.list-empty { border-radius: 8px; }
+.tracking-empty, .offers-empty { background-position: center; }
+.kanban-empty { margin-top: 11px; padding-top: 40px; color: var(--text-muted); }
+
+/* Page enter: one soft rise, no layout shift */
+.page-content { animation: page-in 0.28s cubic-bezier(0.22, 0.8, 0.3, 1) both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .page-content { animation: none; } }
+
+/* Light theme: layered but soft card shadows */
+:root[data-theme="light"] .card { box-shadow: 0 1px 2px rgba(25, 30, 40, 0.04), 0 8px 24px rgba(25, 30, 40, 0.05); }
+:root[data-theme="light"] .card:hover { box-shadow: 0 2px 4px rgba(25, 30, 40, 0.05), 0 14px 34px rgba(25, 30, 40, 0.09); }
+:root[data-theme="light"] .kitchen-order,
+:root[data-theme="light"] .offer-card { box-shadow: 0 1px 2px rgba(25, 30, 40, 0.04); }
