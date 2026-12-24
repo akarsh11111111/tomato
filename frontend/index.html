@@ -3,12 +3,52 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b0d10" />
+    <meta name="theme-color" content="#0b0d10" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)" />
     <meta name="description" content="Tomato Live delivery operations console" />
+    <meta name="color-scheme" content="dark light" />
+    <meta property="og:title" content="Tomato Live — Operations" />
+    <meta property="og:description" content="Real-time dispatch, tracking and kitchen operations for Tomato Live." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <title>Tomato Live — Operations</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #0b0d10; }
+      .boot {
+        position: fixed; inset: 0; display: grid; place-content: center; justify-items: center;
+        gap: 18px;
+        background:
+          radial-gradient(900px 520px at 50% -10%, rgba(229,72,77,.16), transparent 62%),
+          #0b0d10;
+      }
+      .boot-mark {
+        width: 46px; height: 46px; border-radius: 14px;
+        border: 1px solid rgba(229,72,77,.32);
+        background: linear-gradient(145deg, rgba(229,72,77,.3), rgba(229,72,77,.05));
+        box-shadow: 0 0 44px rgba(229,72,77,.24), inset 0 1px 0 rgba(255,255,255,.08);
+        animation: boot-breathe 1.9s ease-in-out infinite;
+      }
+      .boot-bar {
+        width: 128px; height: 3px; border-radius: 3px;
+        background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(229,72,77,.85), rgba(255,255,255,.06));
+        background-size: 200% 100%;
+        animation: boot-shimmer 1.3s ease-in-out infinite;
+      }
+      @keyframes boot-shimmer { to { background-position: -200% 0; } }
+      @keyframes boot-breathe { 50% { transform: scale(1.06); box-shadow: 0 0 60px rgba(229,72,77,.32), inset 0 1px 0 rgba(255,255,255,.1); } }
+      @media (prefers-reduced-motion: reduce) { .boot-mark, .boot-bar { animation: none; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" role="status" aria-label="Loading Tomato Live">
+        <span class="boot-mark"></span>
+        <span class="boot-bar"></span>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

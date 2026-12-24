@@ -675,6 +675,7 @@ button { color: inherit; }
   .production-order { align-items: flex-start; flex-direction: column; }
   .production-auth-card { padding: 20px; }
 }
+
 /* ================================================================
    Finishing layer: shared polish for the console and the storefront
    ================================================================ */
