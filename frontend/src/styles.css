@@ -1046,3 +1046,140 @@ body {
 :root[data-theme="light"] .card:hover { box-shadow: 0 2px 4px rgba(25, 30, 40, 0.05), 0 14px 34px rgba(25, 30, 40, 0.09); }
 :root[data-theme="light"] .kitchen-order,
 :root[data-theme="light"] .offer-card { box-shadow: 0 1px 2px rgba(25, 30, 40, 0.04); }
+
+/* ================================================================
+   Signature polish: accent detail, depth and tactile controls
+   ================================================================ */
+
+/* One tomato hairline under the topbar ties the chrome together */
+.topbar { position: relative; }
+.topbar::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(229, 72, 77, 0.55), rgba(229, 72, 77, 0.12) 42%, rgba(229, 72, 77, 0) 78%);
+  pointer-events: none;
+}
+
+/* Brand mark: a quiet halo instead of a flat tile */
+.brand-mark { position: relative; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 0 0 4px rgba(229, 72, 77, 0.05); }
+.nav-item { position: relative; }
+.nav-item.is-active::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -7px;
+  width: 3px;
+  height: 20px;
+  transform: translateY(-50%);
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, #f47779, #d13f44);
+}
+.app-shell--expanded .nav-item.is-active::before { left: -12px; }
+@media (max-width: 820px) { .nav-item.is-active::before, .app-shell--expanded .nav-item.is-active::before { display: none; } }
+
+/* Eyebrows: a small accent tick before the label */
+.section-heading .eyebrow { display: inline-flex; align-items: center; gap: 7px; }
+.section-heading .eyebrow::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--tomato);
+  box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.12);
+}
+
+/* Cards: a fine top light line so the surface reads as a physical panel */
+.card, .production-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 6px 22px rgba(0, 0, 0, 0.05);
+}
+:root[data-theme="light"] .card, :root[data-theme="light"] .production-card {
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(25, 30, 40, 0.04), 0 10px 26px rgba(25, 30, 40, 0.055);
+}
+.kitchen-order, .in-transit-section, .kanban-column { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025); }
+:root[data-theme="light"] .kitchen-order, :root[data-theme="light"] .in-transit-section, :root[data-theme="light"] .kanban-column {
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(25, 30, 40, 0.04);
+}
+
+/* Primary action: gradient fill, inner highlight, soft press */
+.btn { position: relative; overflow: hidden; }
+.btn--primary {
+  border-color: #d63f44;
+  background: linear-gradient(180deg, #ef5357, #dc4348);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 16px rgba(229, 72, 77, 0.22);
+}
+.btn--primary:hover:not(:disabled) {
+  border-color: #e04a4f;
+  background: linear-gradient(180deg, #f4655f, #e14a4f);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 22px rgba(229, 72, 77, 0.28);
+}
+.btn--primary:active:not(:disabled) { transform: translateY(0); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.22); }
+.btn--secondary:active:not(:disabled) { transform: translateY(0); }
+.btn--secondary { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035); }
+
+/* Badges and chips: a hairline keeps them crisp on any surface */
+.badge, .count-chip, .method-chip, .connection-pill, .availability, .telemetry-state {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+}
+:root[data-theme="light"] .badge, :root[data-theme="light"] .count-chip,
+:root[data-theme="light"] .method-chip, :root[data-theme="light"] .connection-pill,
+:root[data-theme="light"] .availability, :root[data-theme="light"] .telemetry-state {
+  box-shadow: inset 0 0 0 1px rgba(17, 24, 39, 0.04);
+}
+
+/* Tables: neat header, calm row hover */
+.network-table th { text-transform: uppercase; letter-spacing: 0.09em; }
+.network-table tbody tr { transition: background 0.14s ease; }
+.network-table tbody tr:hover { background: color-mix(in srgb, var(--elevated), transparent 35%); }
+
+/* Stepper: gradient connectors read as a journey */
+.step.is-complete:not(:last-child)::after { background: linear-gradient(90deg, rgba(16, 185, 129, 0.55), rgba(16, 185, 129, 0.18)); }
+
+/* Drawer and toast: soft glass edge */
+.side-drawer { box-shadow: -24px 0 60px rgba(0, 0, 0, 0.42); }
+.drawer-header { background: linear-gradient(180deg, color-mix(in srgb, var(--surface), white 2%), var(--surface)); }
+.toast { border-left: 2px solid var(--green); }
+.toast--error { border-left-color: var(--red); }
+
+/* Storefront: lighter rows and a real hover on menu items */
+.production-menu-item, .production-row, .production-order { transition: background 0.15s ease; }
+.production-menu-item:hover, .production-row:hover, .production-order:hover { background: color-mix(in srgb, var(--elevated), transparent 30%); }
+.production-menu-item, .production-order { border-radius: 8px; }
+.production-notice { border: 1px solid var(--hairline); }
+.production-auth-card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 24px 60px rgba(0, 0, 0, 0.35); position: relative; overflow: hidden; }
+.production-auth-card::before {
+  content: "";
+  position: absolute;
+  top: -60px;
+  right: -50px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(229, 72, 77, 0.16), transparent 68%);
+  pointer-events: none;
+}
+:root[data-theme="light"] .production-auth-card { box-shadow: inset 0 1px 0 #ffffff, 0 20px 50px rgba(25, 30, 40, 0.14); }
+
+/* Map HUD: tighter numerals and a hint of depth */
+.map-kpis { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 14px 36px rgba(0, 0, 0, 0.28); }
+.tracking-hud { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 10px 26px rgba(0, 0, 0, 0.24); }
+
+/* Focus: one clear tomato ring for keyboard users */
+:where(button, a, select, input, textarea):focus-visible {
+  outline: 2px solid rgba(229, 72, 77, 0.62);
+  outline-offset: 2px;
+}
+
+/* Light theme: settle the chrome, keep text dark and calm */
+:root[data-theme="light"] .btn--secondary { box-shadow: 0 1px 2px rgba(25, 30, 40, 0.05); }
+:root[data-theme="light"] .nav-item.is-active { box-shadow: inset 0 0 0 1px rgba(229, 72, 77, 0.16), 0 2px 8px rgba(25, 30, 40, 0.04); }
+:root[data-theme="light"] .statusbar { background: #ffffff; }
+:root[data-theme="light"] .section-heading h1, :root[data-theme="light"] .card-heading h2 { color: #14161a; }
+:root[data-theme="light"] .side-drawer { box-shadow: -24px 0 60px rgba(25, 30, 40, 0.18); }
+:root[data-theme="light"] .drawer-header { background: linear-gradient(180deg, #ffffff, #fafbfc); }
+:root[data-theme="light"] .toast { background: rgba(255, 255, 255, 0.97); border-color: rgba(16, 185, 129, 0.3); }
+:root[data-theme="light"] .toast--error { border-color: rgba(239, 68, 68, 0.3); }
+:root[data-theme="light"] .tracking-map { background: #e9edf0; }
