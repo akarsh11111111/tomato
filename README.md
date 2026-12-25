@@ -91,6 +91,17 @@ cd frontend && npm install && npm run dev
 
 ## 🌐 Production setup
 
+### Render static site
+
+To deploy the frontend as a Render Static Site:
+
+1. Connect the GitHub repository and select the `main` branch.
+2. Set the root directory to `frontend`.
+3. Use `npm ci && npm run build` as the build command and `dist` as the publish directory.
+4. Add `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY` as build-time environment variables.
+
+`VITE_API_BASE_URL` must be the public HTTPS URL of the API, unless the frontend host is configured to proxy `/api` to the API service. The Supabase anon key is public; never add service-role or payment secrets to frontend variables. Update the API's `CORS_ORIGINS` to include the deployed frontend origin.
+
 ### Frontend image
 
 The production frontend image builds static assets and serves them with unprivileged Nginx.
