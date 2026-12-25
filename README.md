@@ -18,6 +18,11 @@ The project is delivered in 35 reviewable stages; see the [delivery roadmap](ROA
 
 </div>
 
+## Live deployment
+
+- Frontend: [Tomato Live](https://tomato-frontend-v1r1.onrender.com)
+- Backend API: [Tomato API](https://tomato-api-gi88.onrender.com)
+
 ---
 
 ## 📚 Table of contents
