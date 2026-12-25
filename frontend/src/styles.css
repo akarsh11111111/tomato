@@ -1184,3 +1184,78 @@ body {
 :root[data-theme="light"] .toast { background: rgba(255, 255, 255, 0.97); border-color: rgba(16, 185, 129, 0.3); }
 :root[data-theme="light"] .toast--error { border-color: rgba(239, 68, 68, 0.3); }
 :root[data-theme="light"] .tracking-map { background: #e9edf0; }
+
+/* Production app: clearer page rhythm and more comfortable form controls */
+.production-shell {
+  max-width: 1080px;
+  gap: 20px;
+  padding: 36px 28px 64px;
+  background:
+    radial-gradient(800px 360px at 12% -12%, rgba(229, 72, 77, 0.075), transparent 66%),
+    var(--canvas);
+}
+.production-header {
+  padding-bottom: 20px;
+}
+.production-header h1 {
+  margin: 8px 0 5px;
+  font-size: clamp(24px, 3vw, 30px);
+  line-height: 1.15;
+}
+.production-header p {
+  overflow-wrap: anywhere;
+  margin: 0;
+  font-size: 12px;
+}
+.production-card {
+  gap: 16px;
+  padding: 24px;
+}
+.production-card h2 {
+  font-size: 16px;
+}
+.production-form label, .production-auth-card label {
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.production-form input, .production-form select, .production-auth-card input {
+  min-height: 42px;
+  border-radius: 9px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+.production-form input:hover, .production-form select:hover, .production-auth-card input:hover {
+  border-color: var(--hairline-hover);
+}
+.production-auth-card {
+  gap: 16px;
+}
+.production-auth-card h1 {
+  margin: 0;
+  font-size: 28px;
+}
+.production-auth-card p {
+  margin: 0;
+}
+.production-auth-card > .btn {
+  min-height: 42px;
+}
+.production-link {
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+@media (hover: hover) {
+  .production-card:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (max-width: 560px) {
+  .production-shell { padding: 22px 14px 40px; }
+  .production-header { gap: 12px; padding-bottom: 16px; }
+  .production-header h1 { font-size: 21px; }
+  .production-card { gap: 14px; padding: 17px; }
+  .production-auth-card { gap: 14px; }
+  .production-auth-card h1 { font-size: 25px; }
+}
