@@ -54,17 +54,27 @@ flowchart LR
 The worker is a separate service in Compose.
 Set `RUN_EMBEDDED_WORKER=true` to run it in the API process for a single-service deployment.
 
+### Repository layout
+
+- `backend/` contains the FastAPI application, migrations, tests, and Python project configuration.
+- `frontend/` contains the Vite application.
+- `docker-compose.yml` at the repository root runs the local services.
+
 ---
 
 ## 🚀 Quickstart
 
 ```sh
-cp .env.example .env
-docker compose up --build
+cp backend/.env.example backend/.env
+docker compose --env-file backend/.env up --build
 ```
 
 - The local Compose API container applies database migrations before starting.
-- The production Docker image does **not** run migrations at startup. Run `alembic upgrade head` once as a release step before starting the API.
+- The production Docker image does **not** run migrations at startup. Run this once from `backend/` as a release step before starting the API:
+
+  ```sh
+  alembic upgrade head
+  ```
 
 ### Endpoints
 
@@ -79,7 +89,7 @@ The local frontend is the sandbox console. You can start it in two ways:
 
 ```sh
 # With Docker Compose
-docker compose --profile frontend up --build
+docker compose --env-file backend/.env --profile frontend up --build
 ```
 
 ```sh
@@ -185,6 +195,7 @@ Tests use an in-memory SQLite database for fast service-level verification.
 PostgreSQL race-condition tests additionally require `POSTGRES_TEST_DATABASE_URL`.
 
 ```sh
+cd backend
 pip install -e '.[test]'
 pytest
 ```
@@ -199,7 +210,7 @@ Staging and production use Supabase JWT verification.
 The moving-rider/payment/dispatch simulator is:
 
 ```sh
-python scripts/simulate.py
+cd backend && python scripts/simulate.py
 ```
 
 > [!NOTE]

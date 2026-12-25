@@ -8,5 +8,3 @@ __pycache__
 *.egg-info
 .vscode
 .git
-frontend/node_modules
-frontend/dist
