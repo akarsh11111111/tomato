@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.core.security import UserContext
 from app.db.models import (
     DispatchOffer,
     IdempotencyKey,
@@ -64,7 +65,8 @@ async def create_order(
                 "IDEMPOTENCY_CONFLICT", "Idempotency key was used with another payload"
             )
         return await db.get(Order, existing.order_id)
-    if await db.get(Restaurant, payload.restaurant_id) is None:
+    restaurant = await db.get(Restaurant, payload.restaurant_id)
+    if restaurant is None or not restaurant.is_active:
         raise HTTPException(status_code=404, detail="Restaurant not found")
 
     if settings.app_env != "development" and (
@@ -115,6 +117,7 @@ async def create_order(
         customer_id=customer_id,
         restaurant_id=payload.restaurant_id,
         total=total,
+        is_evaluation=settings.open_evaluation,
         pickup_lat=payload.pickup_lat,
         pickup_lng=payload.pickup_lng,
         dropoff_lat=payload.dropoff_lat,
@@ -182,7 +185,7 @@ async def transition_order(
     db: AsyncSession,
     redis,
     order_id: str,
-    user: dict[str, str],
+    user: UserContext,
     target: str,
 ) -> Order:
     order = await db.scalar(select(Order).where(Order.id == order_id).with_for_update())

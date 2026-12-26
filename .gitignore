@@ -1,14 +1,36 @@
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+!**/.env.example
+
+# Python
 .venv/
+venv/
 __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 *.py[cod]
-*.db
+*$py.class
 *.egg-info/
-.freebuff/
-.vscode/
-frontend/node_modules/
-frontend/dist/
-frontend/.env.local
+.coverage
+htmlcov/
+.tox/
+*.db
+*.sqlite
+*.sqlite3
+
+# Node and frontend build output
+node_modules/
+dist/
+build/
+.cache/
+coverage/
+
+# Logs and local tooling
+*.log
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/settings.json

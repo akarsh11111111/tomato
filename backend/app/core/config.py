@@ -11,11 +11,13 @@ class Settings(BaseSettings):
     app_env: Literal["development", "staging", "production"] = "development"
     database_url: str = "sqlite+aiosqlite:///./tomato.db"
     redis_url: str = "redis://localhost:6379/0"
+    open_evaluation: bool = False
     jwt_secret: str = "development-only-change-me-use-at-least-32-bytes"
     jwt_algorithm: str = "HS256"
     webhook_secret: str = "whsec_aiopen_r2_test"
     supabase_url: str | None = None
     supabase_jwt_audience: str = "authenticated"
+    supabase_service_role_key: str | None = None
     razorpay_key_id: str | None = None
     razorpay_key_secret: str | None = None
     razorpay_webhook_secret: str | None = None
@@ -34,12 +36,40 @@ class Settings(BaseSettings):
     api_host: str = "0.0.0.0"
     api_port: int = 8000
 
+    @property
+    def active_database_url(self) -> str:
+        return self.database_url
+
+    @property
+    def active_redis_url(self) -> str:
+        return self.redis_url
+
     @model_validator(mode="after")
     def validate_production_settings(self) -> Self:
+        problems = []
+        if self.open_evaluation:
+            if self.app_env == "production":
+                problems.append("OPEN_EVALUATION must not be enabled in production")
+            if self.app_env != "development" and (
+                len(self.jwt_secret.encode()) < 32
+                or self.jwt_secret == "development-only-change-me-use-at-least-32-bytes"
+            ):
+                problems.append(
+                    "JWT_SECRET must be a non-default secret of at least 32 bytes "
+                    "when open evaluation is enabled"
+                )
+            if self.razorpay_key_id and not self.razorpay_key_id.startswith(
+                "rzp_test_"
+            ):
+                problems.append(
+                    "OPEN_EVALUATION only permits Razorpay test credentials"
+                )
+
         if self.app_env == "development":
+            if problems:
+                raise ValueError("Invalid evaluation configuration: " + "; ".join(problems))
             return self
 
-        problems = []
         database = urlparse(self.database_url)
         if (
             not self.database_url.startswith("postgresql+asyncpg://")
@@ -67,18 +97,19 @@ class Settings(BaseSettings):
             problems.append("SUPABASE_URL must be an HTTPS project URL")
         if not self.supabase_jwt_audience:
             problems.append("SUPABASE_JWT_AUDIENCE is required")
-        key_prefix = "rzp_live_" if self.app_env == "production" else "rzp_test_"
-        if not self.razorpay_key_id or not self.razorpay_key_id.startswith(key_prefix):
-            problems.append(f"RAZORPAY_KEY_ID must start with {key_prefix}")
-        if not self.razorpay_key_secret:
-            problems.append("RAZORPAY_KEY_SECRET is required")
-        if (
-            not self.razorpay_webhook_secret
-            or len(self.razorpay_webhook_secret.encode()) < 32
-        ):
-            problems.append(
-                "RAZORPAY_WEBHOOK_SECRET must be set and at least 32 bytes"
-            )
+        if not self.open_evaluation:
+            key_prefix = "rzp_live_" if self.app_env == "production" else "rzp_test_"
+            if not self.razorpay_key_id or not self.razorpay_key_id.startswith(key_prefix):
+                problems.append(f"RAZORPAY_KEY_ID must start with {key_prefix}")
+            if not self.razorpay_key_secret:
+                problems.append("RAZORPAY_KEY_SECRET is required")
+            if (
+                not self.razorpay_webhook_secret
+                or len(self.razorpay_webhook_secret.encode()) < 32
+            ):
+                problems.append(
+                    "RAZORPAY_WEBHOOK_SECRET must be set and at least 32 bytes"
+                )
         if self.enable_eval_hooks:
             problems.append("ENABLE_EVAL_HOOKS must be false")
         if not self.rate_limit_enabled:

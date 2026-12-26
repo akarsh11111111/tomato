@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
-import { API_BASE_URL, type NetworkLogger } from "./client";
-import type { Location } from "./types";
+import {
+  API_BASE_URL,
+  apiRequest,
+  authHeaders,
+  type NetworkLogger,
+} from "./client";
+import type { Location, OrderOut, Workspace } from "./types";
 
 export interface TrackingState {
   status?: string;
@@ -18,6 +23,7 @@ export function useOrderTracking(
   token: string | undefined,
   onUpdate: (update: TrackingEnvelope) => void,
   log: NetworkLogger,
+  workspace?: Workspace,
 ) {
   const [connection, setConnection] = useState<"connecting" | "live" | "reconnecting" | "idle">("idle");
   const [snapshot, setSnapshot] = useState<TrackingState>({});
@@ -29,10 +35,48 @@ export function useOrderTracking(
       return;
     }
 
+    if (workspace) {
+      let active = true;
+      setConnection("connecting");
+      const refresh = async () => {
+        try {
+          const order = await apiRequest<OrderOut>(
+            `/api/orders/${encodeURIComponent(orderId)}`,
+            { headers: authHeaders(token, workspace) },
+            log,
+          );
+          if (!active) return;
+          const update: TrackingEnvelope = {
+            status: order.status,
+            eta_seconds: order.eta_seconds,
+            ...(order.rider_id ? { rider_id: order.rider_id } : {}),
+            rider_location: order.rider_location
+              ? {
+                  lat: Number(order.rider_location.lat),
+                  lng: Number(order.rider_location.lng),
+                }
+              : null,
+          };
+          setSnapshot((previous) => ({ ...previous, ...update }));
+          onUpdate(update);
+          setConnection("live");
+        } catch {
+          if (active) setConnection("reconnecting");
+        }
+      };
+      void refresh();
+      const timer = window.setInterval(() => void refresh(), 5000);
+      return () => {
+        active = false;
+        window.clearInterval(timer);
+      };
+    }
+
     const url = new URL(
       `${API_BASE_URL}/api/orders/${encodeURIComponent(orderId)}/track`,
     );
     url.searchParams.set("token", token);
+    if (workspace) url.searchParams.set("workspace", workspace);
     setConnection("connecting");
     const events = ["snapshot", "location_update", "status_update", "eta_update"];
     let source: EventSource | undefined;
@@ -94,7 +138,7 @@ export function useOrderTracking(
       window.clearTimeout(stableTimer);
       source?.close();
     };
-  }, [log, onUpdate, orderId, token]);
+  }, [log, onUpdate, orderId, token, workspace]);
 
   return { connection, snapshot };
 }
