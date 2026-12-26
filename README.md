@@ -26,7 +26,11 @@ The API persists orders, state transitions, idempotency records, webhook event
 deduplication, and audit events in PostgreSQL. Redis holds ephemeral rider
 locations, dispatch jobs, rider assignments, and tracking messages. The worker
 is a separate service in Compose; set `RUN_EMBEDDED_WORKER=true` to run it in
-the API process for a single-service deployment.
+the API process for a single-service deployment. The worker supervises queue
+consumption, offer expiry, rider-offline cleanup, and dispatch recovery
+independently. Transient database, Redis, or network errors are logged and
+retried with a five-second delay; cancellation remains graceful, while
+unexpected programming errors are not silently swallowed.
 
 ## Quickstart
 

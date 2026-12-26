@@ -1,7 +1,9 @@
 import asyncio
 import logging
+from collections.abc import Awaitable, Callable
 from datetime import timedelta, timezone
 
+from redis.exceptions import RedisError
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -17,7 +19,27 @@ from app.services.location_service import (
 RADII_KM = (3, 6, 15)
 OFFER_SECONDS = 30
 DISPATCH_RECOVERY_SECONDS = 15
+WORKER_RETRY_SECONDS = 5
 logger = logging.getLogger(__name__)
+
+
+async def _supervise_worker(
+    name: str, operation: Callable[[], Awaitable[None]]
+) -> None:
+    while True:
+        try:
+            await operation()
+        except asyncio.CancelledError:
+            raise
+        except (SQLAlchemyError, RedisError, OSError):
+            logger.exception(
+                "%s failed; retrying in %s seconds",
+                name,
+                WORKER_RETRY_SECONDS,
+            )
+        else:
+            logger.error("%s stopped unexpectedly; restarting", name)
+        await asyncio.sleep(WORKER_RETRY_SECONDS)
 
 
 async def dispatch_order(db_factory, redis, order_id: str) -> None:
@@ -343,11 +365,12 @@ async def worker_loop(db_factory, redis) -> None:
         try:
             await recover_dispatch_queue(db_factory, redis, force=True)
             break
-        except (SQLAlchemyError, OSError):
+        except (SQLAlchemyError, RedisError, OSError):
             logger.exception(
-                "Dispatch worker database check failed; retrying in 5 seconds"
+                "Dispatch worker startup check failed; retrying in %s seconds",
+                WORKER_RETRY_SECONDS,
             )
-            await asyncio.sleep(5)
+            await asyncio.sleep(WORKER_RETRY_SECONDS)
 
     async def expiry_loop():
         while True:
@@ -374,7 +397,10 @@ async def worker_loop(db_factory, redis) -> None:
             await recover_dispatch_queue(db_factory, redis)
 
     await asyncio.gather(
-        expiry_loop(), offline_loop(), queue_loop(), recovery_loop()
+        _supervise_worker("Dispatch offer expiry loop", expiry_loop),
+        _supervise_worker("Rider offline detection loop", offline_loop),
+        _supervise_worker("Dispatch queue loop", queue_loop),
+        _supervise_worker("Dispatch recovery loop", recovery_loop),
     )
 
 

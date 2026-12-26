@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
+from redis.exceptions import RedisError
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
@@ -44,6 +45,8 @@ from app.services.payment_service import (
     verify_signature,
 )
 from app.services.dispatch_worker import (
+    WORKER_RETRY_SECONDS,
+    _supervise_worker,
     accept_offer,
     dispatch_order,
     recover_dispatch_queue,
@@ -92,7 +95,29 @@ def test_dispatch_worker_retries_initial_database_failure(monkeypatch):
         asyncio.run(worker_loop(None, None))
 
     assert len(calls) == 2
-    assert delays == [5]
+    assert delays == [WORKER_RETRY_SECONDS]
+
+
+def test_dispatch_worker_restarts_after_transient_dependency_failure(monkeypatch):
+    calls = []
+    delays = []
+
+    async def operation():
+        calls.append(True)
+        if len(calls) == 1:
+            raise RedisError("temporary Redis failure")
+        raise asyncio.CancelledError
+
+    async def sleep(seconds):
+        delays.append(seconds)
+
+    monkeypatch.setattr("app.services.dispatch_worker.asyncio.sleep", sleep)
+
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(_supervise_worker("test worker", operation))
+
+    assert len(calls) == 2
+    assert delays == [WORKER_RETRY_SECONDS]
 
 
 def test_webhook_signature_raw_body_and_replay_window():
