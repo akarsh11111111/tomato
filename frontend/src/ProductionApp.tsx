@@ -1330,7 +1330,7 @@ export default function ProductionApp() {
   }[selectedWorkspace];
 
   return (
-    <main className="production-shell">
+    <main className={`production-shell${customerOrders ? " production-shell--customer" : ""}`}>
       <header className="production-header">
         <div>
           <div className="eyebrow">TOMATO LIVE</div>
@@ -1352,66 +1352,84 @@ export default function ProductionApp() {
 
       {notice && <p className="production-notice" role="status">{notice}</p>}
       {customerOrders && (
-        <section className="production-card">
-          <h2>Place an order</h2>
-          {user.evaluation_access && (
-            <p className="payment-test-note">
-              Test checkout only. No real payment will be taken.
-            </p>
-          )}
-          <form className="production-form" onSubmit={placeOrder}>
-            <label>
-              Restaurant
-              <select
-                required
-                value={restaurantId}
-                onChange={(event) => {
-                  setRestaurantId(event.target.value);
-                  setQuantities({});
-                }}
-              >
-                <option value="">Choose a restaurant</option>
-                {restaurants.map((restaurant) => (
-                  <option key={restaurant.id} value={restaurant.id}>{restaurant.name}</option>
-                ))}
-              </select>
-            </label>
-            {menuQuery.isLoading && <p>Loading menu…</p>}
-            {menuItems.map((item) => (
-              <label className="production-menu-item" key={item.id}>
-                <span>
-                  <strong>{item.name}</strong>
-                  {item.description && <small>{item.description}</small>}
-                  <small>{currency(item.price)}</small>
-                </span>
-                <input
-                  type="number"
-                  aria-label={`Quantity for ${item.name}`}
-                  min={0}
-                  max={50}
-                  value={quantities[item.id] ?? 0}
-                  onChange={(event) =>
-                    setQuantities((current) => ({
-                      ...current,
-                      [item.id]: Number(event.target.value),
-                    }))
-                  }
-                />
+        <>
+          <section className="customer-hero">
+            <div className="customer-hero__copy">
+              <span className="customer-hero__eyebrow">A LITTLE SOMETHING DELICIOUS</span>
+              <h2>Make room<br />for something good.</h2>
+              <p>Explore local favorites and bring a better kind of dinner to your table.</p>
+              <span className="customer-hero__note"><span /> Made fresh. Delivered with care.</span>
+            </div>
+            <div className="customer-hero__art" aria-hidden="true">
+              <div className="customer-hero__orbit customer-hero__orbit--outer" />
+              <div className="customer-hero__orbit customer-hero__orbit--inner" />
+              <div className="customer-hero__tomato"><span /></div>
+              <span className="customer-hero__spark customer-hero__spark--one">✦</span>
+              <span className="customer-hero__spark customer-hero__spark--two">✦</span>
+              <span className="customer-hero__label">GOOD<br />TASTE</span>
+            </div>
+          </section>
+          <section className="production-card customer-order-card">
+            <h2>Place an order</h2>
+            {user.evaluation_access && (
+              <p className="payment-test-note">
+                Test checkout only. No real payment will be taken.
+              </p>
+            )}
+            <form className="production-form" onSubmit={placeOrder}>
+              <label>
+                Restaurant
+                <select
+                  required
+                  value={restaurantId}
+                  onChange={(event) => {
+                    setRestaurantId(event.target.value);
+                    setQuantities({});
+                  }}
+                >
+                  <option value="">Choose a restaurant</option>
+                  {restaurants.map((restaurant) => (
+                    <option key={restaurant.id} value={restaurant.id}>{restaurant.name}</option>
+                  ))}
+                </select>
               </label>
-            ))}
-            <div className="production-grid">
-              <label>Dropoff latitude<input required type="number" step="any" value={dropoffLat} onChange={(event) => setDropoffLat(event.target.value)} /></label>
-              <label>Dropoff longitude<input required type="number" step="any" value={dropoffLng} onChange={(event) => setDropoffLng(event.target.value)} /></label>
-            </div>
-            <div className="production-total">
-              <span>Estimated total (server calculates final charge)</span>
-              <strong>{currency(cartTotal)}</strong>
-            </div>
-            <button className="btn btn--primary" disabled={busyOrder || !selectedRestaurant || !menuItems.length || cartTotal <= 0}>
-              {busyOrder ? "Starting checkout…" : "Place order and pay"}
-            </button>
-          </form>
-        </section>
+              {menuQuery.isLoading && <p>Loading menu…</p>}
+              {menuItems.map((item) => (
+                <label className="production-menu-item" key={item.id}>
+                  <span>
+                    <strong>{item.name}</strong>
+                    {item.description && <small>{item.description}</small>}
+                    <small>{currency(item.price)}</small>
+                  </span>
+                  <input
+                    type="number"
+                    aria-label={`Quantity for ${item.name}`}
+                    min={0}
+                    max={50}
+                    value={quantities[item.id] ?? 0}
+                    onChange={(event) =>
+                      setQuantities((current) => ({
+                        ...current,
+                        [item.id]: Number(event.target.value),
+                      }))
+                    }
+                  />
+                </label>
+              ))}
+              <div className="production-grid">
+                <label>Dropoff latitude<input required type="number" step="any" value={dropoffLat} onChange={(event) => setDropoffLat(event.target.value)} /></label>
+                <label>Dropoff longitude<input required type="number" step="any" value={dropoffLng} onChange={(event) => setDropoffLng(event.target.value)} /></label>
+              </div>
+              <div className="production-total">
+                <span>Estimated total (server calculates final charge)</span>
+                <strong>{currency(cartTotal)}</strong>
+              </div>
+              <button className="btn btn--primary" disabled={busyOrder || !selectedRestaurant || !menuItems.length || cartTotal <= 0}>
+                {busyOrder ? "Starting checkout…" : "Place order and pay"}
+              </button>
+            </form>
+          </section>
+        </>
       )}
 
       {selectedWorkspace === "restaurant" && (
